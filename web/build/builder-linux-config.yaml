@@ -78,4 +78,4 @@ linux:
   asar: false
   maintainer: "DoltHub Team <support@dolthub.com>"
 npmRebuild: false
-electronVersion: 42.11.10
+electronVersion: 42.11.18
