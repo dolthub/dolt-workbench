@@ -19,9 +19,37 @@ export const listTablesQuery = `SELECT table_schema, table_name FROM information
 export const columnsQuery = (schemaName: string, tableName: string) =>
   `DESCRIBE ${schemaName || "public"}."${tableWithoutSchema(tableName)}"`;
 
-export const foreignKeysQuery = `SELECT * FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+export const legacyForeignKeysQuery = `SELECT * FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
 WHERE table_name=$1 AND table_schema=$2 AND table_catalog=$3
 AND referenced_table_schema IS NOT NULL`;
+
+// Older Doltgres has a MySQL-shaped table_constraints with no table_catalog
+// column, so this errors there instead of silently returning no rows.
+export const foreignKeysQuery = `SELECT
+  kcu.constraint_name AS "CONSTRAINT_NAME",
+  kcu.table_name AS "TABLE_NAME",
+  kcu.column_name AS "COLUMN_NAME",
+  kcu.ordinal_position AS "ORDINAL_POSITION",
+  ref.table_name AS "REFERENCED_TABLE_NAME",
+  ref.column_name AS "REFERENCED_COLUMN_NAME"
+FROM information_schema.table_constraints tc
+JOIN information_schema.key_column_usage kcu
+  ON kcu.table_catalog = tc.table_catalog
+  AND kcu.table_schema = tc.table_schema
+  AND kcu.table_name = tc.table_name
+  AND kcu.constraint_name = tc.constraint_name
+JOIN information_schema.referential_constraints rc
+  ON rc.constraint_catalog = tc.constraint_catalog
+  AND rc.constraint_schema = tc.constraint_schema
+  AND rc.constraint_name = tc.constraint_name
+JOIN information_schema.key_column_usage ref
+  ON ref.constraint_catalog = rc.unique_constraint_catalog
+  AND ref.constraint_schema = rc.unique_constraint_schema
+  AND ref.constraint_name = rc.unique_constraint_name
+  AND ref.ordinal_position = kcu.position_in_unique_constraint
+WHERE tc.constraint_type = 'FOREIGN KEY'
+  AND tc.table_name=$1 AND tc.table_schema=$2 AND tc.table_catalog=$3
+ORDER BY kcu.constraint_name, kcu.ordinal_position`;
 
 export const indexQuery = `SELECT
   table_name,
