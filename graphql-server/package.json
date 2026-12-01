@@ -44,7 +44,7 @@
     "@nestjs/typeorm": "^11.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "graphql": "^16.11.0",
+    "graphql": "^17.1.0",
     "graphql-upload": "15.0.0",
     "mysql2": "^3.23.1",
     "pg": "^8.16.3",
