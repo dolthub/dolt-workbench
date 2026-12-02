@@ -23,8 +23,6 @@ export const legacyForeignKeysQuery = `SELECT * FROM INFORMATION_SCHEMA.KEY_COLU
 WHERE table_name=$1 AND table_schema=$2 AND table_catalog=$3
 AND referenced_table_schema IS NOT NULL`;
 
-// Older Doltgres has a MySQL-shaped table_constraints with no table_catalog
-// column, so this errors there instead of silently returning no rows.
 export const foreignKeysQuery = `SELECT
   kcu.constraint_name AS "CONSTRAINT_NAME",
   kcu.table_name AS "TABLE_NAME",
