@@ -871,11 +871,7 @@ async function getTableInfoWithQR(
   const revDb = `${args.databaseName}/${args.refName}`;
   const schema = await getSchema(qr, args);
   const columns = await qr.query(qh.columnsQuery(schema, args.tableName));
-  const fkRows = await qr.query(qh.foreignKeysQuery, [
-    args.tableName,
-    schema,
-    revDb,
-  ]);
+  const fkRows = await getForeignKeyRows(qr, [args.tableName, schema, revDb]);
   // const idxRows = await qr.query(qh.indexQuery, [schema, args.tableName]);
 
   return {
@@ -885,4 +881,15 @@ async function getTableInfoWithQR(
     // indexes: index.fromDoltRowsRes(idxRows), // TODO
     indexes: [],
   };
+}
+
+async function getForeignKeyRows(
+  qr: QueryRunner,
+  params: t.Params,
+): Promise<t.RawRows> {
+  try {
+    return await qr.query(qh.foreignKeysQuery, params);
+  } catch {
+    return qr.query(qh.legacyForeignKeysQuery, params);
+  }
 }
