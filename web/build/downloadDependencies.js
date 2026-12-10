@@ -1,8 +1,6 @@
 const fs = require("fs");
 const path = require("path");
 const https = require("https");
-const zlib = require("zlib");
-const { pipeline } = require("stream/promises");
 const tar = require("tar");
 const AdmZip = require("adm-zip");
 
@@ -98,34 +96,12 @@ function getDownloadConfigs(
 }
 
 async function extractTarGz(data, targetFile) {
-  return new Promise((resolve, reject) => {
-    const gunzip = zlib.createGunzip();
-    const extractor = tar.t();
-    let found = false;
-
-    extractor.on("entry", entry => {
-      if (path.basename(entry.path) === targetFile) {
-        found = true;
-        const chunks = [];
-        entry.on("data", chunk => chunks.push(chunk));
-        entry.on("end", () => resolve(Buffer.concat(chunks)));
-        entry.on("error", reject);
-      } else {
-        entry.resume();
-      }
-    });
-
-    extractor.on("end", () => {
-      if (!found) reject(new Error(`${targetFile} not found in tarball`));
-    });
-
-    extractor.on("error", reject);
-
-    // Start processing
-    const input = new (require("stream").PassThrough)();
-    input.end(data);
-    pipeline(input, gunzip, extractor).catch(reject);
-  });
+  for await (const entry of tar.entries(data)) {
+    if (path.basename(entry.path) === targetFile) {
+      return Buffer.from(await entry.bytes());
+    }
+  }
+  throw new Error(`${targetFile} not found in tarball`);
 }
 
 async function downloadFile(url) {
