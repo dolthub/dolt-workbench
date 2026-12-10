@@ -145,7 +145,7 @@
     "rimraf": "^6.0.1",
     "stylelint": "^17.14.1",
     "stylelint-config-recommended": "^18.0.0",
-    "tar": "^7.5.22",
+    "tar": "^8.1.7",
     "ts-jest": "^29.4.5",
     "typescript": "^5.9.3",
     "webpack-preprocessor-loader": "^1.3.0",
@@ -157,7 +157,7 @@
     "@babel/core@npm:7.26.0": "7.29.7",
     "@babel/runtime-corejs3@npm:7.26.0": "7.26.10",
     "tmp": "0.2.7",
-    "tar": "7.5.22",
+    "tar": "8.1.7",
     "js-yaml": "4.3.2",
     "immutable": "4.3.9",
     "minimatch@npm:^3.0.4": "3.1.5",
@@ -175,12 +175,13 @@
     "glob@npm:^10.2.2": "14.0.7",
     "glob@npm:^10.3.10": "14.0.7",
     "glob@npm:^11.0.0": "14.0.7",
-    "minimatch@npm:^9.0.0": "11.0.9",
-    "minimatch@npm:^9.0.3": "11.0.9",
-    "minimatch@npm:^9.0.4": "11.0.9",
-    "minimatch@npm:^9.0.5": "11.0.9",
-    "minimatch@npm:^10.2.2": "11.0.9",
-    "minimatch@npm:^10.2.5": "11.0.9"
+    "minimatch@npm:^9.0.0": "11.0.10",
+    "minimatch@npm:^9.0.3": "11.0.10",
+    "minimatch@npm:^9.0.4": "11.0.10",
+    "minimatch@npm:^9.0.5": "11.0.10",
+    "minimatch@npm:^10.2.2": "11.0.10",
+    "minimatch@npm:^10.2.5": "11.0.10",
+    "node-gyp": "13.2.0"
   },
   "engines": {
     "node": ">=24.0.0"
