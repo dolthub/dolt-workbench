@@ -3,7 +3,6 @@ import {
   ColumnForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { ColumnStatus, SetColumnStatus } from "@lib/tableTypes";
 import cx from "classnames";
 import { useRef, useState } from "react";
 import InfiniteScroll from "react-infinite-scroller";
@@ -14,8 +13,6 @@ import css from "./index.module.css";
 type GridProps = {
   rows: RowForDataTableFragment[];
   columns: ColumnForDataTableFragment[];
-  columnStatus: ColumnStatus;
-  setColumnStatus: SetColumnStatus;
 };
 
 type Props = GridProps & {
@@ -55,12 +52,7 @@ export default function DesktopTable({ hasMore, loadMore, ...props }: Props) {
   );
 }
 
-function ResizableTable({
-  columns,
-  rows,
-  columnStatus,
-  setColumnStatus,
-}: GridProps) {
+function ResizableTable({ columns, rows }: GridProps) {
   const { showingWorkingDiff, pendingRow } = useDataTableContext();
   const table = useRef<HTMLTableElement>(null);
   const [widths, setWidths] = useState<number[]>();
@@ -99,18 +91,8 @@ function ResizableTable({
           ))}
         </colgroup>
       )}
-      <Head
-        columns={columns}
-        columnStatus={columnStatus}
-        setColumnStatus={setColumnStatus}
-        onResizeColumn={resizeColumn}
-      />
-      <Body
-        rows={rows}
-        columns={columns}
-        columnStatus={columnStatus}
-        resizedColumns={resized}
-      />
+      <Head columns={columns} onResizeColumn={resizeColumn} />
+      <Body rows={rows} columns={columns} resizedColumns={resized} />
     </table>
   );
 }

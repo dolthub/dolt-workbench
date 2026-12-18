@@ -5,7 +5,7 @@ import {
   ColumnValue,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { CellStatusActionType, ColumnStatus } from "@lib/tableTypes";
+import { CellStatusActionType } from "@lib/tableTypes";
 import cx from "classnames";
 import { memo, useState } from "react";
 import CreateTableCell from "./AceCell";
@@ -20,7 +20,6 @@ type Props = {
   ridx: number;
   row: RowForDataTableFragment;
   columns: ColumnForDataTableFragment[];
-  columnStatus: ColumnStatus;
   isMobile?: boolean;
   manuallySized?: boolean;
   q?: string | string[];
@@ -44,8 +43,6 @@ function Cell(props: Props): JSX.Element {
   }-col-${props.cidx}`;
 
   const { displayCellVal, cellStatus, setCellStatus } = useCellDisplayValue(
-    props.columnStatus,
-    props.cidx,
     value,
     currentCol,
     props.manuallySized,

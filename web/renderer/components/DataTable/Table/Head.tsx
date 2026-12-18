@@ -1,7 +1,6 @@
 import { useDataTableContext } from "@contexts/dataTable";
 import { ColumnForDataTableFragment } from "@gen/graphql-types";
 import { AiOutlinePlusCircle } from "react-icons/ai";
-import { ColumnStatus, SetColumnStatus } from "@lib/tableTypes";
 import { getTableColsFromQueryCols } from "@components/CellButtons/utils";
 import { Btn } from "@dolthub/react-components";
 import { useMemo } from "react";
@@ -12,8 +11,6 @@ type Props = {
   columns: ColumnForDataTableFragment[];
   isMobile?: boolean;
   onResizeColumn?: (index: number, width: number) => void;
-  columnStatus: ColumnStatus;
-  setColumnStatus: SetColumnStatus;
 };
 
 export default function Head(props: Props) {

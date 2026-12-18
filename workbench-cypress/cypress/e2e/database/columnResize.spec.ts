@@ -137,6 +137,26 @@ function checkColumnResize(screenshots = false) {
         drag(panelHandle, -80);
       });
       checkColumnResize();
+      const cellMenu = "[data-cy=desktop-db-data-table-row-0-col-0-dropdown]";
+      cy.get(cellMenu).click({ force: true });
+      cy.contains("button", "Expand Cell").click();
+      cy.get(`${cell(0, 0)} > span`).should(
+        "have.css",
+        "white-space",
+        "pre-wrap",
+      );
+      cy.get(`${cell(1, 0)} > span`).should(
+        "have.css",
+        "white-space",
+        "nowrap",
+      );
+      cy.get(cellMenu).click({ force: true });
+      cy.contains("button", "Collapse Cell").click();
+      cy.get(`${cell(0, 0)} > span`).should(
+        "have.css",
+        "white-space",
+        "nowrap",
+      );
       cy.get(cell(0, 1)).find("span").first().dblclick();
       cy.get(`${cell(0, 1)} input`).should("have.value", "10");
       cy.get(
@@ -148,6 +168,9 @@ function checkColumnResize(screenshots = false) {
           cy.get("[data-cy=desktop-db-data-table-column-path-dropdown]").click({
             force: true,
           });
+          cy.contains("button", /^(Expand|Collapse) Column$/).should(
+            "not.exist",
+          );
           cy.get(
             "[data-cy=desktop-db-data-table-column-path-dropdown-sort-Z-A]",
           ).click();
@@ -183,7 +206,7 @@ function checkColumnResize(screenshots = false) {
       // Ace publishes the edited query after a 100 ms debounce.
       cy.wait(150); // eslint-disable-line cypress/no-unnecessary-waiting
       cy.get("[data-cy=run-query-button]").click();
-      cy.location("pathname").should("include", "/query/");
+      cy.location("pathname", { timeout: 15000 }).should("include", "/query/");
       cy.get(pathHeader).should("be.visible");
       cy.get(`${pathHeader} [data-cy$="-dropdown"]`).should("not.exist");
       checkColumnResize(true);

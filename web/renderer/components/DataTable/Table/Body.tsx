@@ -8,7 +8,6 @@ import {
   ColumnForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { ColumnStatus } from "@lib/tableTypes";
 import { useRouter } from "next/router";
 import { memo, useMemo } from "react";
 import Row from "./Row";
@@ -19,7 +18,6 @@ type Props = {
   columns: ColumnForDataTableFragment[];
   isMobile?: boolean;
   resizedColumns?: ReadonlySet<number>;
-  columnStatus: ColumnStatus;
 };
 
 function Body(props: Props) {
@@ -50,7 +48,6 @@ function Body(props: Props) {
           q={q}
           isMobile={props.isMobile}
           resizedColumns={props.resizedColumns}
-          columnStatus={props.columnStatus}
           showRowDropdown={showRowDropdown}
         />
       ))}
