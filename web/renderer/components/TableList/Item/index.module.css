@@ -36,6 +36,9 @@
 
 .table {
   @apply flex items-center text-sm;
+  > span:first-child {
+    @apply min-w-0;
+  }
   &:hover {
     @apply bg-storm-200;
   }
@@ -48,7 +51,11 @@
     @apply flex p-3 text-white w-full text-sm;
 
     svg {
-      @apply inline-block text-sm mt-1 mr-2;
+      @apply inline-block shrink-0 text-sm mt-1 mr-2;
+    }
+
+    span {
+      @apply truncate;
     }
 
     &:focus {

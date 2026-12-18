@@ -82,6 +82,37 @@
   }
 }
 
+.fixedLayout {
+  /* Keep the existing menu gutter outside the sum of the column widths. */
+  box-sizing: content-box;
+  table-layout: fixed;
+
+  .cell {
+    @apply min-w-0 max-w-none;
+  }
+
+  .headerLabel,
+  .cellValue {
+    @apply block truncate;
+  }
+
+  .longContent .cellValue {
+    @apply whitespace-pre-wrap break-words;
+  }
+
+  /* The colgroup keeps the chosen widths. While editing, let the controls
+     contribute their intrinsic width without also expanding clipped labels. */
+  &:has(.editingCell, .pendingRow) {
+    table-layout: auto;
+    min-width: max-content;
+
+    .headerLabel,
+    .cellValue {
+      contain: inline-size;
+    }
+  }
+}
+
 .tableWithDiff {
   @apply pb-40;
 }

@@ -1,5 +1,5 @@
 .wrapper {
-  @apply flex justify-between relative lg:mt-8;
+  @apply flex justify-between relative;
 
   div {
     @apply overflow-y-visible;

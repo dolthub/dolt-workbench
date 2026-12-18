@@ -1,3 +1,4 @@
+import WidthHandle from "@components/util/WidthHandle";
 import ChangeColumnStatusButton from "@components/CellButtons/ChangeColumnStatusButton";
 import DropColumnButton from "@components/CellButtons/DropColumnButton";
 import HideColumnButton from "@components/CellButtons/HideColumnButton";
@@ -23,6 +24,7 @@ type Props = {
   columnStatus: ColumnStatus;
   setColumnStatus: SetColumnStatus;
   idx: number;
+  onResizeColumn?: (index: number, width: number) => void;
 };
 
 export default function HeadCell({
@@ -32,6 +34,7 @@ export default function HeadCell({
   columnStatus,
   setColumnStatus,
   idx,
+  onResizeColumn,
 }: Props) {
   const { tableShape } = useDataTableContext();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -47,8 +50,10 @@ export default function HeadCell({
       })}
       data-cy={dataCy}
     >
-      {col.name}
-      {col.isPrimaryKey && <FiKey className={css.key} />}
+      <span className={css.headerLabel} title={col.name}>
+        {col.name}
+        {col.isPrimaryKey && <FiKey className={css.key} />}
+      </span>
       {showDropdownButton && (
         <CellDropdown
           showDropdown={showDropdown}
@@ -75,6 +80,14 @@ export default function HeadCell({
             />
           )}
         </CellDropdown>
+      )}
+      {onResizeColumn && (
+        <WidthHandle
+          label={`Resize ${col.name} column`}
+          min={80}
+          max={65536}
+          onResize={width => onResizeColumn(idx, width)}
+        />
       )}
     </th>
   );

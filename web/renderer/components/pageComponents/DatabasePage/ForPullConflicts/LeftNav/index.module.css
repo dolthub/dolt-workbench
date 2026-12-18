@@ -2,11 +2,6 @@
   @apply bg-stone-50 pt-3 flex flex-col;
 }
 
-.openContainer {
-  @apply transition-width w-96 min-w-[24rem] duration-75;
-  flex-basis: 24rem;
-}
-
 .closedContainer {
   @apply transition-width w-16 duration-75 basis-12;
 

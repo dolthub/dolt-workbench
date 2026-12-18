@@ -2,7 +2,8 @@
   @apply relative w-fit min-w-full;
 
   @screen lg {
-    @apply flex justify-between items-start;
+    /* The toolbar shares the grid width so scrolling ends at the last column. */
+    @apply grid items-start;
   }
 }
 
@@ -11,7 +12,7 @@
 }
 
 .top {
-  @apply hidden justify-end items-center sticky right-4 z-10 lg:flex;
+  @apply hidden justify-end items-center sticky right-4 z-10 lg:flex lg:row-start-1 lg:justify-self-end lg:mr-4;
 }
 
 .optionsButton {

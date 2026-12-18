@@ -22,6 +22,15 @@
   }
 }
 
+.inlineActions {
+  @apply flex items-start;
+
+  .editButtons,
+  .formLoader {
+    @apply static mt-1;
+  }
+}
+
 .textButton {
   @apply text-storm-200;
 }

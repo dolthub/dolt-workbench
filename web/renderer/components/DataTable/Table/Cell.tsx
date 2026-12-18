@@ -22,6 +22,7 @@ type Props = {
   columns: ColumnForDataTableFragment[];
   columnStatus: ColumnStatus;
   isMobile?: boolean;
+  manuallySized?: boolean;
   q?: string | string[];
 };
 
@@ -47,6 +48,7 @@ function Cell(props: Props): JSX.Element {
     props.cidx,
     value,
     currentCol,
+    props.manuallySized,
   );
 
   if (showAceCell) {
@@ -66,11 +68,10 @@ function Cell(props: Props): JSX.Element {
       data-cy={dataCy}
       className={cx(css.cell, className, {
         [css.primaryKey]: isPK,
+        [css.editingCell]: editing,
         [css.active]: showDropdown,
         [css.cellIsNull]: isNullValue(props.cell.displayValue),
-        [css.longContent]:
-          props.columnStatus[props.cidx] === CellStatusActionType.Expand ||
-          cellStatus === CellStatusActionType.Expand,
+        [css.longContent]: cellStatus === CellStatusActionType.Expand,
         [css.wideCell]:
           props.columns.length === 1 &&
           currentCol.name.toLowerCase() === "plan",
@@ -78,6 +79,7 @@ function Cell(props: Props): JSX.Element {
     >
       {editing ? (
         <EditCellInput
+          inlineActions={!props.isMobile}
           row={props.row}
           queryCols={props.columns}
           value={rawVal}
@@ -89,7 +91,9 @@ function Cell(props: Props): JSX.Element {
           dataCy={`${dataCy}-edit-input`}
         />
       ) : (
-        <span onDoubleClick={() => setEditing(true)}>{displayCellVal}</span>
+        <span className={css.cellValue} onDoubleClick={() => setEditing(true)}>
+          {displayCellVal}
+        </span>
       )}
       {!editing && (
         <CellDropdown

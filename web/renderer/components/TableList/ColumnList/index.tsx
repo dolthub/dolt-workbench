@@ -4,7 +4,6 @@ import {
   QueryHandler,
   SmallLoader,
 } from "@dolthub/react-components";
-import { excerpt } from "@dolthub/web-utils";
 import {
   Column,
   ColumnForTableListFragment,
@@ -56,7 +55,7 @@ function ColumnItem({ col }: { col: ColumnForTableListFragment }) {
       data-cy={`db-tables-table-column-${col.name}`}
     >
       <div className={css.colName} title={col.name}>
-        <span>{excerpt(col.name, 30)}</span>
+        <span>{col.name}</span>
         {col.isPrimaryKey && (
           <span data-cy={id} data-tooltip-id="primary-key-tip">
             <FiKey className={css.key} />

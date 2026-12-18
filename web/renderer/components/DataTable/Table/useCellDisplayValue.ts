@@ -21,11 +21,12 @@ export default function useCellDisplayValue(
   cidx: number,
   value: string,
   currCol: ColumnForDataTableFragment,
+  manuallySized = false,
 ): ReturnType {
   const [cellStatus, setCellStatus] = useState(columnStatus[cidx]);
   const displayCellVal = useMemo(
-    () => getCellValue(value, currCol, cellStatus),
-    [value, currCol, cellStatus],
+    () => getCellValue(value, currCol, cellStatus, manuallySized),
+    [value, currCol, cellStatus, manuallySized],
   );
 
   useEffect(() => {
@@ -38,7 +39,8 @@ export default function useCellDisplayValue(
 function getCellValue(
   value: string,
   currCol: ColumnForDataTableFragment,
-  cellStatusAction?: CellStatusActionType,
+  cellStatusAction: CellStatusActionType,
+  manuallySized: boolean,
 ): string {
   if (value === "NULL") return value;
   const isLongContent = isLongContentType(currCol.type, currCol.name);
@@ -58,5 +60,5 @@ function getCellValue(
   if (currCol.type === "bit(1)") {
     return getBitDisplayValue(value);
   }
-  return excerpt(value, excerptLength);
+  return manuallySized ? value : excerpt(value, excerptLength);
 }

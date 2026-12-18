@@ -7,7 +7,7 @@
 }
 
 .col {
-  @apply flex justify-between max-w-[30rem];
+  @apply flex justify-between;
 
   &:not(:last-of-type) {
     @apply pb-4;
@@ -19,9 +19,9 @@
 }
 
 .colName {
-  @apply flex;
+  @apply flex min-w-0;
   span:first-of-type {
-    @apply -mr-1.5;
+    @apply truncate;
   }
 }
 

@@ -27,6 +27,7 @@ type Props = {
   queryCols: ColumnForDataTableFragment[];
   row: RowForDataTableFragment;
   cancelEditing: () => void;
+  inlineActions?: boolean;
   largerMarginRight?: boolean;
   refName?: string;
   dataCy?: string;
@@ -84,7 +85,10 @@ export default function EditCellInput(props: Props) {
   };
 
   return (
-    <form onSubmit={onSubmit}>
+    <form
+      onSubmit={onSubmit}
+      className={cx({ [css.inlineActions]: props.inlineActions })}
+    >
       <Input
         isNull={isNull}
         newValue={newValue}

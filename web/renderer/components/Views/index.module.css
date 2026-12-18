@@ -41,7 +41,7 @@
 }
 
 .name {
-  @apply text-white text-sm font-semibold;
+  @apply truncate text-white text-sm font-semibold;
 }
 
 .viewing {

@@ -4,6 +4,7 @@ import { formatNumber } from "@dolthub/web-utils";
 import { PullDiffParams } from "@lib/params";
 import { pullConflicts } from "@lib/urls";
 import { GiHamburgerMenu } from "react-icons/gi";
+import ResizableSidebar from "@components/util/ResizableSidebar";
 import cx from "classnames";
 import { useState } from "react";
 import { useConflictsContext } from "../contexts/conflicts";
@@ -21,11 +22,9 @@ export default function LeftNav(props: Props) {
   };
 
   return (
-    <div
-      className={cx(
-        css.container,
-        css[open ? "openContainer" : "closedContainer"],
-      )}
+    <ResizableSidebar
+      open={open}
+      className={cx(css.container, !open && css.closedContainer)}
     >
       <div className={css.top}>
         <h4>Conflicted Tables</h4>
@@ -34,7 +33,7 @@ export default function LeftNav(props: Props) {
       <div className={css[open ? "openItem" : "closedItem"]}>
         <Inner {...props} />
       </div>
-    </div>
+    </ResizableSidebar>
   );
 }
 
