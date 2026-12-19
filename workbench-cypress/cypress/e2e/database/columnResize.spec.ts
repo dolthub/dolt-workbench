@@ -1,4 +1,5 @@
-const database = Cypress.env("RESIZE_TEST_DATABASE") as string | undefined;
+const tablePage = "/database/us-jails/data/main/incidents";
+const queryPage = "/database/us-jails/query/main";
 const pathHeader = "[data-cy=desktop-db-data-table-column-path]";
 const valueHeader = "[data-cy=desktop-db-data-table-column-value]";
 const pathHandle = `${pathHeader} [role=separator]`;
@@ -57,7 +58,7 @@ function checkPaths(fit: boolean) {
   });
 }
 
-function checkColumnResize(screenshots = false) {
+function checkColumnResize() {
   cy.get(pathHeader).then(elements => {
     const header = elements[0];
     const start = header.getBoundingClientRect().width;
@@ -98,130 +99,83 @@ function checkColumnResize(screenshots = false) {
     cy.then(() => {
       expect(requests, "data requests while resizing").to.equal(0);
     });
-    if (screenshots) {
-      drag(pathHandle, 320);
-      checkPaths(true);
-      cy.screenshot("procedure-after-resize", { capture: "viewport" });
-      // Returning to desktop opens a fresh grid at its automatic widths.
-      cy.viewport(800, 700);
-      cy.get("[data-cy=mobile-db-data-table]").should("be.visible");
-      cy.viewport(1440, 900);
-      cy.get(pathHeader).should("be.visible");
-      cy.screenshot("procedure-before-resize", { capture: "viewport" });
-    }
   });
 }
 
-(database ? describe : describe.skip)(
-  "Desktop resizing with a disposable Dolt database",
-  () => {
-    it("resizes the sidebar, table columns, and stored procedure result columns", () => {
-      cy.viewport(1440, 900);
-      cy.visitPage(`/database/${database}/data/main/resize_demo`);
-      cy.get(panelHandle).then(elements => {
-        const start = elements.parent()[0].getBoundingClientRect().width;
-        drag(panelHandle, 80);
-        cy.get(panelHandle).should(
-          "have.attr",
-          "aria-valuenow",
-          String(Math.round(start + 80)),
+describe("Editable table column widths", () => {
+  it("resizes the sidebar and retains a column width through sorting", () => {
+    cy.visitPage(tablePage);
+    cy.get(panelHandle).then(elements => {
+      const start = elements.parent()[0].getBoundingClientRect().width;
+      drag(panelHandle, 80);
+      cy.get(panelHandle).should(
+        "have.attr",
+        "aria-valuenow",
+        String(Math.round(start + 80)),
+      );
+      cy.get("[data-cy=left-nav-toggle-icon]").click();
+      cy.get(panelHandle).should("not.exist");
+      cy.get("[data-cy=left-nav-toggle-icon]").click();
+      cy.get(panelHandle).should(
+        "have.attr",
+        "aria-valuenow",
+        String(Math.round(start + 80)),
+      );
+      drag(panelHandle, -80);
+    });
+
+    const header = "[data-cy=desktop-db-data-table-column-id]";
+    const handle = `${header} [role=separator]`;
+    const menu = "[data-cy=desktop-db-data-table-column-id-dropdown]";
+    cy.get(header).then(elements => {
+      const start = elements[0].getBoundingClientRect().width;
+      drag(handle, 80);
+      cy.get(header).should(elements => {
+        expect(elements[0].getBoundingClientRect().width).to.be.closeTo(
+          start + 80,
+          1,
         );
-        cy.get("[data-cy=left-nav-toggle-icon]").click();
-        cy.get(panelHandle).should("not.exist");
-        cy.get("[data-cy=left-nav-toggle-icon]").click();
-        cy.get(panelHandle).should(
-          "have.attr",
-          "aria-valuenow",
-          String(Math.round(start + 80)),
-        );
-        drag(panelHandle, -80);
       });
-      checkColumnResize();
-      const cellMenu = "[data-cy=desktop-db-data-table-row-0-col-0-dropdown]";
-      cy.get(cellMenu).click({ force: true });
-      cy.contains("button", "Expand Cell").click();
-      cy.get(`${cell(0, 0)} > span`).should(
-        "have.css",
-        "white-space",
-        "pre-wrap",
-      );
-      cy.get(`${cell(1, 0)} > span`).should(
-        "have.css",
-        "white-space",
-        "nowrap",
-      );
-      cy.get(cellMenu).click({ force: true });
-      cy.contains("button", "Collapse Cell").click();
-      cy.get(`${cell(0, 0)} > span`).should(
-        "have.css",
-        "white-space",
-        "nowrap",
-      );
-      cy.get(cell(0, 1)).find("span").first().dblclick();
-      cy.get(`${cell(0, 1)} input`).should("have.value", "10");
+      cy.get(menu).click({ force: true });
+      cy.contains("button", /^(Expand|Collapse) Column$/).should("not.exist");
       cy.get(
-        "[data-cy=desktop-db-data-table-row-0-col-1-edit-input-cancel]",
+        "[data-cy=desktop-db-data-table-column-id-dropdown-sort-high-low]",
       ).click();
-      cy.get(pathHandle)
-        .invoke("attr", "aria-valuenow")
-        .then(width => {
-          cy.get("[data-cy=desktop-db-data-table-column-path-dropdown]").click({
-            force: true,
-          });
-          cy.contains("button", /^(Expand|Collapse) Column$/).should(
-            "not.exist",
-          );
-          cy.get(
-            "[data-cy=desktop-db-data-table-column-path-dropdown-sort-Z-A]",
-          ).click();
-          cy.get(cell(0, 1)).should("contain.text", "20");
-          cy.get(pathHandle).should("have.attr", "aria-valuenow", width);
-        });
-      cy.get(pathHandle).focus().type("{rightarrow}".repeat(32), { delay: 0 });
-      cy.viewport(1100, 800);
-      cy.get("#main-content").scrollTo("right");
-      cy.get(valueHeader).should(elements => {
-        const h = elements[0];
+      cy.location("search").should("include", "orderBy=id.desc");
+      cy.get(handle).should(
+        "have.attr",
+        "aria-valuenow",
+        String(Math.round(start + 80)),
+      );
+    });
+    cy.get(handle).focus().type("{rightarrow}".repeat(32), { delay: 0 });
+    cy.viewport(1100, 800);
+    cy.get("#main-content").scrollTo("right");
+    cy.get("[data-cy=desktop-db-data-table-column-total_assaults]").should(
+      elements => {
         const viewport = elements.closest("main")[0].getBoundingClientRect();
-        const bounds = h.getBoundingClientRect();
+        const bounds = elements[0].getBoundingClientRect();
         expect(bounds.right).to.be.at.most(viewport.right);
         expect(bounds.left).to.be.at.least(viewport.left);
-      });
-      cy.viewport(800, 700);
-      cy.get("[data-cy=mobile-db-data-table]").should("be.visible");
-      cy.get(pathHandle).should("not.exist");
-      cy.get(panelHandle).should("not.exist");
-      cy.viewport(1440, 900);
-      cy.get(
-        `${pathHeader} [data-cy=desktop-db-data-table-column-path-dropdown]`,
-      ).click({ force: true });
-      cy.contains("button", "Hide column").click();
-      cy.get(pathHeader).should("not.exist");
-      cy.get(valueHeader).should("be.visible");
+      },
+    );
+    cy.viewport(800, 700);
+    cy.get("[data-cy=mobile-db-data-table]").should("be.visible");
+    cy.get(handle).should("not.exist");
+    cy.get(panelHandle).should("not.exist");
+    cy.viewport(1440, 900);
+    cy.get(menu).click({ force: true });
+    cy.contains("button", "Hide column").click();
+    cy.get(header).should("not.exist");
+    cy.get("[data-cy=desktop-db-data-table-column-start_date]").should(
+      "be.visible",
+    );
+  });
 
-      cy.get("[data-cy=sql-editor-collapsed]").click();
-      cy.get("#AceEditor textarea").type("{selectall}CALL resize_results();", {
-        force: true,
-      });
-      // Ace publishes the edited query after a 100 ms debounce.
-      cy.wait(150); // eslint-disable-line cypress/no-unnecessary-waiting
-      cy.get("[data-cy=run-query-button]").click();
-      cy.location("pathname", { timeout: 15000 }).should("include", "/query/");
-      cy.get(pathHeader).should("be.visible");
-      cy.get(`${pathHeader} [data-cy$="-dropdown"]`).should("not.exist");
-      checkColumnResize(true);
-    });
-  },
-);
-
-describe("Editable table column widths", () => {
   it("fits existing and pending row editors inside a narrowed column", () => {
     const table = "[data-cy=desktop-db-data-table]";
     const header = `${table} th:nth-child(2)`;
     const handle = `${header} [role=separator]`;
-    const tablePage = database
-      ? `/database/${database}/data/main/resize_demo`
-      : "/database/us-jails/data/main/incidents";
     cy.visitPage(tablePage);
     cy.get(handle).then(elements => {
       const width = elements.parent()[0].getBoundingClientRect().width;
@@ -267,7 +221,54 @@ describe("Editable table column widths", () => {
 });
 
 describe("SQL result column widths", () => {
-  const queryPage = `/database/${database ?? "us-jails"}/query/main`;
+  it("drags a result column while keeping adjacent cells aligned", () => {
+    const sql = `SELECT 'my/really/super/duper/long/name/foo/bar/baz_0001' AS path, 10 AS value
+      UNION ALL SELECT 'my/really/super/duper/long/name/foo/bar/baz_0002', 20 ORDER BY value`;
+    cy.visitPage(`${queryPage}?q=${encodeURIComponent(sql)}`);
+    cy.get(`${pathHeader} [data-cy$="-dropdown"]`).should("not.exist");
+    checkColumnResize();
+  });
+
+  it("toggles wrapping for a single cell in a resized column", () => {
+    const sql = "SELECT 'first' AS plan UNION ALL SELECT 'second'";
+    cy.visitPage(`${queryPage}?q=${encodeURIComponent(sql)}`);
+    cy.get("[data-cy=desktop-db-data-table-column-plan] [role=separator]")
+      .focus()
+      .trigger("keydown", { key: "ArrowRight" });
+    const menu = "[data-cy=desktop-db-data-table-row-0-col-0-dropdown]";
+    cy.get(menu).click({ force: true });
+    cy.contains("button", "Collapse Cell").click();
+    cy.get(`${cell(0, 0)} > span`).should("have.css", "white-space", "nowrap");
+    cy.get(`${cell(1, 0)} > span`).should(
+      "have.css",
+      "white-space",
+      "pre-wrap",
+    );
+    cy.get(menu).click({ force: true });
+    cy.contains("button", "Expand Cell").click();
+    cy.get(`${cell(0, 0)} > span`).should(
+      "have.css",
+      "white-space",
+      "pre-wrap",
+    );
+  });
+
+  it("resizes a stored procedure result", () => {
+    const sql = "CALL DOLT_VERIFY_CONSTRAINTS('--output-only', 'incidents')";
+    cy.visitPage(`${queryPage}?q=${encodeURIComponent(sql)}`);
+    const header = "[data-cy=desktop-db-data-table-column-violations]";
+    cy.get(header).then(elements => {
+      const start = elements[0].getBoundingClientRect().width;
+      drag(`${header} [role=separator]`, 80);
+      cy.get(cell(0, 0)).should(elements => {
+        expect(elements[0].getBoundingClientRect().width).to.be.closeTo(
+          start + 80,
+          1,
+        );
+      });
+    });
+  });
+
   it("keeps a resized SQL column aligned when the next page of rows loads", () => {
     const sql =
       'WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n < 110) SELECT n AS `page / "row"` FROM seq';
