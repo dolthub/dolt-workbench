@@ -1,5 +1,5 @@
 import { ApolloError } from "@apollo/client";
-import { canEditCell } from "@components/CellButtons/utils";
+import { getCellEditability } from "@components/CellButtons/utils";
 import { useDataTableContext } from "@contexts/dataTable";
 import useRole from "@hooks/useRole";
 import {
@@ -72,12 +72,14 @@ export default function Table(props: Props) {
         }
         columnStatus={columnStatus}
         setColumnStatus={setColumnStatus}
-        canEdit={canEditCell(
-          props.params.tableName,
-          canWriteToDB,
-          props.state.cols,
-          tableColumns,
-        )}
+        canEdit={
+          getCellEditability(
+            props.params.tableName,
+            canWriteToDB,
+            props.state.cols,
+            tableColumns,
+          ) === "editable"
+        }
         refName={props.refName}
       />
     </table>

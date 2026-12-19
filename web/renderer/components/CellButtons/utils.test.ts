@@ -2,29 +2,49 @@ import {
   ForeignKeysForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { canEditCell, ReferencedColumn, getForeignKeyMap } from "./utils";
+import {
+  getCellEditability,
+  ReferencedColumn,
+  getForeignKeyMap,
+} from "./utils";
 
-describe("canEditCell", () => {
+describe("getCellEditability", () => {
   const id = { name: "id", type: "int", isPrimaryKey: true };
   const tenant = { ...id, name: "tenant" };
   const label = { name: "label", type: "text", isPrimaryKey: false };
   const schema = [tenant, id, label];
 
   it("allows projecting away a non-key column but requires every part of a composite key", () => {
-    expect(canEditCell("items", true, [id, tenant], schema)).toBe(true);
-    expect(canEditCell("items", true, [id, label], schema)).toBe(false);
+    expect(getCellEditability("items", true, [id, tenant], schema)).toBe(
+      "editable",
+    );
+    expect(getCellEditability("items", true, [id, label], schema)).toBe(
+      "hiddenPrimaryKey",
+    );
   });
 
   it("requires a known target table with a primary key", () => {
-    expect(canEditCell(undefined, true, schema, schema)).toBe(false);
-    expect(canEditCell("items", true, schema, undefined)).toBe(false);
-    expect(canEditCell("items", true, [label], [label])).toBe(false);
+    expect(getCellEditability(undefined, true, schema, schema)).toBe(
+      "unavailable",
+    );
+    expect(getCellEditability("items", true, schema, undefined)).toBe(
+      "unavailable",
+    );
+    expect(getCellEditability("items", true, [label], [label])).toBe(
+      "keylessTable",
+    );
   });
 
   it("honors the write setting and editable system table list", () => {
-    expect(canEditCell("items", false, schema, schema)).toBe(false);
-    expect(canEditCell("dolt_log", true, schema, schema)).toBe(false);
-    expect(canEditCell("dolt_docs", true, schema, schema)).toBe(true);
+    expect(getCellEditability("items", false, schema, schema)).toBe(
+      "unavailable",
+    );
+    expect(getCellEditability("dolt_log", true, schema, schema)).toBe(
+      "protectedSystemTable",
+    );
+    expect(getCellEditability("dolt_docs", true, schema, schema)).toBe(
+      "editable",
+    );
   });
 });
 

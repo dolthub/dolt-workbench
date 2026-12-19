@@ -11,17 +11,6 @@ export function isKeyless(cols?: ColumnForDataTableFragment[]): boolean {
   return !!cols?.every(col => !col.isPrimaryKey);
 }
 
-export function pksAreShowing(
-  queryCols: ColumnForDataTableFragment[],
-  tableCols?: ColumnForDataTableFragment[],
-): boolean {
-  return (
-    !isKeyless(tableCols) &&
-    !!tableCols &&
-    queryShowingPKs(queryCols, tableCols)
-  );
-}
-
 export function queryShowingPKs(
   queryCols: ColumnForDataTableFragment[],
   tableCols?: ColumnForDataTableFragment[],
@@ -31,18 +20,27 @@ export function queryShowingPKs(
   return tablePKs.every(pk => queryCols.some(c => c.name === pk.name));
 }
 
-export function canEditCell(
+export type CellEditability =
+  | "editable"
+  | "unavailable"
+  | "protectedSystemTable"
+  | "keylessTable"
+  | "hiddenPrimaryKey";
+
+export function getCellEditability(
   tableName: string | undefined,
   canWriteToDB: boolean,
-  queryColumns: ColumnForDataTableFragment[],
-  tableColumns: ColumnForDataTableFragment[] | undefined,
-): boolean {
-  return (
-    !!tableName &&
-    canWriteToDB &&
-    !isUneditableDoltSystemTable(tableName) &&
-    pksAreShowing(queryColumns, tableColumns)
-  );
+  queryColumns?: ColumnForDataTableFragment[],
+  tableColumns?: ColumnForDataTableFragment[],
+): CellEditability {
+  if (!tableName || !canWriteToDB || !queryColumns || !tableColumns?.length) {
+    return "unavailable";
+  }
+  if (isUneditableDoltSystemTable(tableName)) return "protectedSystemTable";
+  if (isKeyless(tableColumns)) return "keylessTable";
+  return queryShowingPKs(queryColumns, tableColumns)
+    ? "editable"
+    : "hiddenPrimaryKey";
 }
 
 export type ReferencedColumn = {

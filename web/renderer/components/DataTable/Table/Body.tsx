@@ -1,5 +1,5 @@
 import {
-  canEditCell,
+  getCellEditability,
   getTableColsFromQueryCols,
   isKeyless,
   queryShowingPKs,
@@ -26,12 +26,13 @@ type Props = {
 export default function Body(props: Props) {
   const { columns, tableColumns, params, pendingRow } = useDataTableContext();
   const { canWriteToDB } = useRole();
-  const canEdit = canEditCell(
-    params.tableName,
-    canWriteToDB,
-    props.columns,
-    tableColumns,
-  );
+  const canEdit =
+    getCellEditability(
+      params.tableName,
+      canWriteToDB,
+      props.columns,
+      tableColumns,
+    ) === "editable";
   const { q } = useRouter().query;
   const showRowDropdown =
     !isKeyless(columns) && queryShowingPKs(props.columns, columns);

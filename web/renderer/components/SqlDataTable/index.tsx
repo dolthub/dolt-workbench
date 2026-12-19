@@ -1,5 +1,6 @@
 import { ApolloClient } from "@apollo/client";
 import { Inner as InnerDataTable } from "@components/DataTable";
+import ReadOnlyNotice from "@components/DataTable/ReadOnlyNotice";
 import DataTableLayout from "@components/layouts/DataTableLayout";
 import { useDataTableContext } from "@contexts/dataTable";
 import { useSqlEditorContext } from "@contexts/sqleditor";
@@ -10,7 +11,6 @@ import { QueryExecutionStatus } from "@gen/graphql-types";
 import { ApolloErrorType } from "@lib/errors/types";
 import { SqlQueryParams } from "@lib/params";
 import { useEffect, useState } from "react";
-import { FiLock } from "react-icons/fi";
 import SqlMessage from "./SqlMessage";
 import {
   improveGqlError,
@@ -75,10 +75,7 @@ function Inner(props: InnerProps) {
         rowsLen={props.state.rows.length}
       />
       {props.state.cols.length > 0 && (
-        <p className={css.readOnly}>
-          <FiLock aria-hidden="true" />
-          Read-only results
-        </p>
+        <ReadOnlyNotice>Read-only results</ReadOnlyNotice>
       )}
     </>
   );
