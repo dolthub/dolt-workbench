@@ -43,7 +43,7 @@
 }
 
 .name {
-  @apply text-white text-sm font-normal;
+  @apply truncate text-white text-sm font-normal;
 }
 
 .viewing {

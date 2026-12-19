@@ -1,12 +1,8 @@
 import { excerpt, prettyJSONText } from "@dolthub/web-utils";
 import { ColumnForDataTableFragment } from "@gen/graphql-types";
 import { getBitDisplayValue, isLongContentType } from "@lib/dataTable";
-import {
-  CellStatusActionType,
-  ColumnStatus,
-  SetCellStatusAction,
-} from "@lib/tableTypes";
-import { useEffect, useMemo, useState } from "react";
+import { CellStatusActionType, SetCellStatusAction } from "@lib/tableTypes";
+import { useMemo, useState } from "react";
 
 const excerptLength = 40;
 
@@ -17,20 +13,19 @@ type ReturnType = {
 };
 
 export default function useCellDisplayValue(
-  columnStatus: ColumnStatus,
-  cidx: number,
   value: string,
   currCol: ColumnForDataTableFragment,
+  manuallySized = false,
 ): ReturnType {
-  const [cellStatus, setCellStatus] = useState(columnStatus[cidx]);
-  const displayCellVal = useMemo(
-    () => getCellValue(value, currCol, cellStatus),
-    [value, currCol, cellStatus],
+  const [cellStatus, setCellStatus] = useState<CellStatusActionType>(() =>
+    currCol.type === "json" || currCol.name.toLowerCase() === "plan"
+      ? CellStatusActionType.Expand
+      : CellStatusActionType.Collapse,
   );
-
-  useEffect(() => {
-    setCellStatus(columnStatus[cidx]);
-  }, [cidx, columnStatus]);
+  const displayCellVal = useMemo(
+    () => getCellValue(value, currCol, cellStatus, manuallySized),
+    [value, currCol, cellStatus, manuallySized],
+  );
 
   return { displayCellVal, cellStatus, setCellStatus };
 }
@@ -38,7 +33,8 @@ export default function useCellDisplayValue(
 function getCellValue(
   value: string,
   currCol: ColumnForDataTableFragment,
-  cellStatusAction?: CellStatusActionType,
+  cellStatusAction: CellStatusActionType,
+  manuallySized: boolean,
 ): string {
   if (value === "NULL") return value;
   const isLongContent = isLongContentType(currCol.type, currCol.name);
@@ -58,5 +54,5 @@ function getCellValue(
   if (currCol.type === "bit(1)") {
     return getBitDisplayValue(value);
   }
-  return excerpt(value, excerptLength);
+  return manuallySized ? value : excerpt(value, excerptLength);
 }

@@ -1,0 +1,9 @@
+.open {
+  @apply transition-width w-96 min-w-[24rem] duration-75 basis-96;
+
+  @screen lg {
+    @apply relative flex-none min-w-0 transition-none;
+    width: min(var(--workbench-sidebar-width, 24rem), 60%);
+    container-type: inline-size;
+  }
+}

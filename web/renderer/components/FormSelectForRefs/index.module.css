@@ -1,5 +1,5 @@
 .branchAndTagSelect {
-  @apply w-[230px];
+  width: var(--nav-select-width, 230px);
 }
 
 .branchAndCommitSelect {

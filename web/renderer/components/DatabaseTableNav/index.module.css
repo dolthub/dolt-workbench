@@ -2,12 +2,8 @@
   @apply hidden;
   @screen lg {
     @apply bg-storm-500 pt-6 flex flex-col;
+    --nav-select-width: min(230px, calc(100cqw - 9rem));
   }
-}
-
-.openContainer {
-  @apply transition-width w-96 min-w-[24rem] duration-75;
-  flex-basis: 24rem;
 }
 
 .closedContainer {
@@ -85,6 +81,9 @@
 
   li {
     @apply mx-4 px-2;
+    @screen lg {
+      margin-inline: clamp(0px, calc((100cqw - 15rem) / 6), 1rem);
+    }
   }
 }
 
@@ -130,5 +129,6 @@
 }
 
 .selector {
-  @apply w-[230px] max-w-none;
+  @apply min-w-0 max-w-none;
+  width: var(--nav-select-width, 230px);
 }

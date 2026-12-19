@@ -1,5 +1,6 @@
 import { DatabaseParams } from "@lib/params";
 import { GiHamburgerMenu } from "react-icons/gi";
+import ResizableSidebar from "@components/util/ResizableSidebar";
 import cx from "classnames";
 import { ReactNode, useState } from "react";
 import BackButton from "./BackButton";
@@ -25,12 +26,11 @@ export default function DiffTableNav({ white = false, ...props }: Props) {
   };
 
   return (
-    <div
-      className={cx(
-        css.container,
-        css[open ? "openContainer" : "closedContainer"],
-        { [css.whiteBg]: white },
-      )}
+    <ResizableSidebar
+      open={open}
+      className={cx(css.container, !open && css.closedContainer, {
+        [css.whiteBg]: white,
+      })}
     >
       {!!props.diffSelector && (
         <div className={css.top}>
@@ -54,6 +54,6 @@ export default function DiffTableNav({ white = false, ...props }: Props) {
         </div>
         {props.diffTables}
       </div>
-    </div>
+    </ResizableSidebar>
   );
 }

@@ -1,6 +1,5 @@
 import Link from "@components/links/Link";
 import { Btn, Tooltip } from "@dolthub/react-components";
-import { excerpt } from "@dolthub/web-utils";
 import { Maybe } from "@gen/graphql-types";
 import { RefParams } from "@lib/params";
 import { table } from "@lib/urls";
@@ -40,7 +39,7 @@ export default function Item({ tableName, status, params }: Props) {
             })}
           >
             {expanded ? <FaChevronUp /> : <FaChevronDown />}
-            {excerpt(tableName, 33)}
+            <span title={tableName}>{tableName}</span>
           </Btn>
           <Link
             {...table({ ...params, tableName })}

@@ -1,5 +1,4 @@
 import Link from "@components/links/Link";
-import { excerpt } from "@dolthub/web-utils";
 import { SchemaItemFragment } from "@gen/graphql-types";
 import { RefOptionalSchemaParams } from "@lib/params";
 import { MdPlayCircleOutline } from "react-icons/md";
@@ -28,7 +27,9 @@ export default function ViewItem(props: Props) {
       className={cx(css.item, { [css.selected]: viewingQuery })}
     >
       <Link {...route} className={css.button}>
-        <span className={css.name}>{excerpt(name, 47)}</span>
+        <span className={css.name} title={name}>
+          {name}
+        </span>
         <span
           className={viewingQuery ? css.viewing : css.icon}
           data-cy={`db-views-view-button-${name}`}

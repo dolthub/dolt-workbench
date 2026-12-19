@@ -8,9 +8,8 @@ import {
   ColumnForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { ColumnStatus } from "@lib/tableTypes";
 import { useRouter } from "next/router";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import Row from "./Row";
 import PendingRow from "./PendingRow";
 
@@ -18,10 +17,10 @@ type Props = {
   rows: RowForDataTableFragment[];
   columns: ColumnForDataTableFragment[];
   isMobile?: boolean;
-  columnStatus: ColumnStatus;
+  resizedColumns?: ReadonlySet<number>;
 };
 
-export default function Body(props: Props) {
+function Body(props: Props) {
   const { columns, pendingRow } = useDataTableContext();
   const { q } = useRouter().query;
   const showRowDropdown =
@@ -48,10 +47,12 @@ export default function Body(props: Props) {
           ridx={ridx}
           q={q}
           isMobile={props.isMobile}
-          columnStatus={props.columnStatus}
+          resizedColumns={props.resizedColumns}
           showRowDropdown={showRowDropdown}
         />
       ))}
     </tbody>
   );
 }
+
+export default memo(Body);

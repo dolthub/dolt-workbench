@@ -2,7 +2,6 @@ import {
   ColumnForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { CellStatusActionType, ColumnStatus } from "@lib/tableTypes";
 import cx from "classnames";
 import css from "./index.module.css";
 
@@ -90,25 +89,6 @@ export function getDiffTypeColumnIndex(
   cols: ColumnForDataTableFragment[],
 ): number {
   return cols.findIndex(c => c.name === "diff_type");
-}
-
-export function getInitialColumnStatus(
-  columns?: ColumnForDataTableFragment[],
-): ColumnStatus {
-  const initialColumnStatus: ColumnStatus = columns
-    ? Array.from(Array(columns.length).keys()).reduce(
-        (o, key) =>
-          Object.assign(o, {
-            [key]:
-              columns[key].type === "json" ||
-              columns[key].name.toLowerCase() === "plan"
-                ? CellStatusActionType.Expand
-                : CellStatusActionType.Collapse,
-          }),
-        {},
-      )
-    : {};
-  return initialColumnStatus;
 }
 
 export function getShowAceEditorForCell(

@@ -6,7 +6,6 @@ import {
   ColumnForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { ColumnStatus } from "@lib/tableTypes";
 import { memo, useState } from "react";
 import Cell from "./Cell";
 import css from "./index.module.css";
@@ -18,12 +17,12 @@ type Props = {
   columns: ColumnForDataTableFragment[];
   showRowDropdown: boolean;
   isMobile?: boolean;
-  columnStatus: ColumnStatus;
+  resizedColumns?: ReadonlySet<number>;
   workingDiffType?: string | undefined;
   q?: string | string[];
 };
 
-function Row(props: Props) {
+function Row({ resizedColumns, ...props }: Props) {
   const [showDropdown, setShowDropdown] = useState(false);
 
   if (props.row.columnValues.length !== props.columns.length) {
@@ -55,7 +54,17 @@ function Row(props: Props) {
         )}
       </td>
       {props.row.columnValues.map((cell, cidx) => (
-        <Cell key={cidx} {...props} cell={cell} cidx={cidx} />
+        <Cell
+          manuallySized={resizedColumns?.has(cidx)}
+          key={JSON.stringify([
+            props.columns[cidx].name,
+            props.columns[cidx].type,
+            cidx,
+          ])}
+          {...props}
+          cell={cell}
+          cidx={cidx}
+        />
       ))}
     </tr>
   );

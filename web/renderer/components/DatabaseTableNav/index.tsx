@@ -7,6 +7,7 @@ import useDatabaseDetails from "@hooks/useDatabaseDetails";
 import { DatabasePageParams } from "@lib/params";
 import { RefUrl } from "@lib/urls";
 import { GiHamburgerMenu } from "react-icons/gi";
+import ResizableSidebar from "@components/util/ResizableSidebar";
 import cx from "classnames";
 import { useState } from "react";
 import MobileTableNavButton from "./MobileTableNavButton";
@@ -39,9 +40,9 @@ function Nav({
   };
 
   return (
-    <div
+    <ResizableSidebar
+      open={open && !isMobile}
       className={cx(css.container, {
-        [css.openContainer]: open,
         [css.closedContainer]: !open,
         [css.showForMobile]: isMobile,
       })}
@@ -93,7 +94,7 @@ function Nav({
         className={cx(css.openNav, { [css.closedItem]: !open })}
         params={params}
       />
-    </div>
+    </ResizableSidebar>
   );
 }
 

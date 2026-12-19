@@ -1,0 +1,14 @@
+.handle {
+  @apply hidden lg:block absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize select-none touch-none;
+
+  &::before {
+    @apply absolute inset-y-0 right-0 w-px bg-storm-200;
+    content: "";
+  }
+
+  &:hover::before,
+  &:focus-visible::before,
+  &:active::before {
+    @apply w-0.5 bg-sky-500;
+  }
+}

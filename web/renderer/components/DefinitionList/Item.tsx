@@ -1,6 +1,5 @@
 import Link from "@components/links/Link";
 import { Btn } from "@dolthub/react-components";
-import { excerpt } from "@dolthub/web-utils";
 import { SchemaType } from "@gen/graphql-types";
 import { encodeDefinition } from "@lib/definitionUrl";
 import { RefOptionalSchemaParams } from "@lib/params";
@@ -36,7 +35,9 @@ export default function Item({ name, kind, params, isActive }: Props) {
         data-cy={`db-defs-${name}-play`}
       >
         <Btn className={css.button}>
-          <span className={css.name}>{excerpt(name, 45)}</span>
+          <span className={css.name} title={name}>
+            {name}
+          </span>
           <span className={isActive ? css.viewing : css.icon}>
             {isActive ? "viewing" : <RiBookOpenLine />}
           </span>
