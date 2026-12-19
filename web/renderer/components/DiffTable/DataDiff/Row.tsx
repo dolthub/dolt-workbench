@@ -20,7 +20,7 @@ type Props = {
   hideCellButtons?: boolean;
   columnStatus: ColumnStatus;
   setColumnStatus: SetColumnStatus;
-  userCanWrite: boolean;
+  canEdit: boolean;
   refName: string;
 };
 
@@ -65,7 +65,7 @@ export default function Row(props: Props) {
         })}
       >
         <span className={css.firstCell}>
-          {!props.hideCellButtons && props.userCanWrite && (
+          {!props.hideCellButtons && props.canEdit && (
             <CellDropdown
               showDropdown={showDropdown}
               setShowDropdown={setShowDropdown}
@@ -74,6 +74,7 @@ export default function Row(props: Props) {
               forRow
             >
               <DeleteRowButton
+                canEdit={props.canEdit}
                 row={props.rowDiff.added}
                 columns={props.cols}
                 refName={props.refName}

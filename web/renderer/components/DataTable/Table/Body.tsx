@@ -1,4 +1,5 @@
 import {
+  getCellEditability,
   getTableColsFromQueryCols,
   isKeyless,
   queryShowingPKs,
@@ -8,6 +9,7 @@ import {
   ColumnForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
+import useRole from "@hooks/useRole";
 import { ColumnStatus } from "@lib/tableTypes";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
@@ -22,7 +24,15 @@ type Props = {
 };
 
 export default function Body(props: Props) {
-  const { columns, pendingRow } = useDataTableContext();
+  const { columns, tableColumns, params, pendingRow } = useDataTableContext();
+  const { canWriteToDB } = useRole();
+  const canEdit =
+    getCellEditability(
+      params.tableName,
+      canWriteToDB,
+      props.columns,
+      tableColumns,
+    ) === "editable";
   const { q } = useRouter().query;
   const showRowDropdown =
     !isKeyless(columns) && queryShowingPKs(props.columns, columns);
@@ -44,6 +54,7 @@ export default function Body(props: Props) {
           // eslint-disable-next-line react/no-array-index-key
           key={ridx}
           columns={cols}
+          canEdit={canEdit}
           row={r}
           ridx={ridx}
           q={q}

@@ -20,6 +20,7 @@ type Props = {
   ridx: number;
   row: RowForDataTableFragment;
   columns: ColumnForDataTableFragment[];
+  canEdit: boolean;
   columnStatus: ColumnStatus;
   isMobile?: boolean;
   q?: string | string[];
@@ -28,6 +29,8 @@ type Props = {
 function Cell(props: Props): JSX.Element {
   const [showDropdown, setShowDropdown] = useState(false);
   const [editing, setEditing] = useState(false);
+  const isEditing = props.canEdit && editing;
+  const onEdit = () => setEditing(true);
   const rawVal = props.cell.displayValue;
   const value = getDisplayValue(rawVal);
   const currentCol = props.columns[props.cidx];
@@ -76,7 +79,7 @@ function Cell(props: Props): JSX.Element {
           currentCol.name.toLowerCase() === "plan",
       })}
     >
-      {editing ? (
+      {isEditing ? (
         <EditCellInput
           row={props.row}
           queryCols={props.columns}
@@ -89,9 +92,11 @@ function Cell(props: Props): JSX.Element {
           dataCy={`${dataCy}-edit-input`}
         />
       ) : (
-        <span onDoubleClick={() => setEditing(true)}>{displayCellVal}</span>
+        <span onDoubleClick={props.canEdit ? onEdit : undefined}>
+          {displayCellVal}
+        </span>
       )}
-      {!editing && (
+      {!isEditing && (
         <CellDropdown
           {...props}
           showDropdown={showDropdown}
@@ -99,7 +104,7 @@ function Cell(props: Props): JSX.Element {
           value={value}
           rawVal={rawVal}
           currentCol={currentCol}
-          setEditing={setEditing}
+          onEdit={onEdit}
           cellStatus={cellStatus}
           setCellStatus={setCellStatus}
           dataCy={`${dataCy}-dropdown`}

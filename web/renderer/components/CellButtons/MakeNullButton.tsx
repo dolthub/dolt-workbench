@@ -1,4 +1,3 @@
-import HideForNoWritesWrapper from "@components/util/HideForNoWritesWrapper";
 import { useApolloClient } from "@apollo/client";
 import { useDataTableContext } from "@contexts/dataTable";
 import { useSqlEditorContext } from "@contexts/sqleditor";
@@ -10,23 +9,23 @@ import {
 } from "@gen/graphql-types";
 import useDataTableStack from "@hooks/useDataTableStack";
 import useMutation from "@hooks/useMutation";
-import { isUneditableDoltSystemTable } from "@lib/doltSystemTables";
 import { refetchUpdateDatabaseQueriesCacheEvict } from "@lib/refetchQueries";
 import css from "./index.module.css";
-import { pksAreShowing, toPKWhereClauses } from "./utils";
+import { toWhereClauses } from "./utils";
 
 type Props = {
   currCol: ColumnForDataTableFragment;
   queryCols: ColumnForDataTableFragment[];
   row: RowForDataTableFragment;
   isNull: boolean;
+  canEdit: boolean;
   refName?: string;
 };
 
 export default function MakeNullButton(props: Props): JSX.Element | null {
   const { setExecutedQuery, setExecutionError, setExecutionMessage } =
     useSqlEditorContext();
-  const { params, columns } = useDataTableContext();
+  const { params, tableColumns } = useDataTableContext();
   const { tableName, schemaName, databaseName } = params;
   const refName = props.refName ?? params.refName;
   const { reset: resetStack } = useDataTableStack();
@@ -36,16 +35,10 @@ export default function MakeNullButton(props: Props): JSX.Element | null {
     con => con.notNull,
   );
 
-  if (
-    !tableName ||
-    isUneditableDoltSystemTable(tableName) ||
-    !pksAreShowing(props.queryCols, columns)
-  ) {
-    return null;
-  }
+  if (!props.canEdit || !tableName) return null;
 
   const onClick = async () => {
-    const where = toPKWhereClauses(props.row, props.queryCols, columns);
+    const where = toWhereClauses(props.row, props.queryCols, tableColumns);
     const set = [
       { column: props.currCol.name, value: null, type: props.currCol.type },
     ];
@@ -65,14 +58,12 @@ export default function MakeNullButton(props: Props): JSX.Element | null {
   };
 
   return (
-    <HideForNoWritesWrapper params={params}>
-      <Button.Link
-        onClick={onClick}
-        className={css.button}
-        disabled={notNullConstraint || props.isNull}
-      >
-        Make NULL
-      </Button.Link>
-    </HideForNoWritesWrapper>
+    <Button.Link
+      onClick={onClick}
+      className={css.button}
+      disabled={notNullConstraint || props.isNull}
+    >
+      Make NULL
+    </Button.Link>
   );
 }

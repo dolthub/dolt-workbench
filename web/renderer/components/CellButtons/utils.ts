@@ -5,20 +5,10 @@ import {
   ForeignKeysForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
+import { isUneditableDoltSystemTable } from "@lib/doltSystemTables";
 
 export function isKeyless(cols?: ColumnForDataTableFragment[]): boolean {
   return !!cols?.every(col => !col.isPrimaryKey);
-}
-
-export function pksAreShowing(
-  queryCols: ColumnForDataTableFragment[],
-  tableCols?: ColumnForDataTableFragment[],
-): boolean {
-  return (
-    !isKeyless(tableCols) &&
-    !!tableCols &&
-    queryShowingPKs(queryCols, tableCols)
-  );
 }
 
 export function queryShowingPKs(
@@ -28,6 +18,29 @@ export function queryShowingPKs(
   if (!tableCols) return false;
   const tablePKs = tableCols.filter(c => c.isPrimaryKey);
   return tablePKs.every(pk => queryCols.some(c => c.name === pk.name));
+}
+
+export type CellEditability =
+  | "editable"
+  | "unavailable"
+  | "protectedSystemTable"
+  | "keylessTable"
+  | "hiddenPrimaryKey";
+
+export function getCellEditability(
+  tableName: string | undefined,
+  canWriteToDB: boolean,
+  queryColumns?: ColumnForDataTableFragment[],
+  tableColumns?: ColumnForDataTableFragment[],
+): CellEditability {
+  if (!tableName || !canWriteToDB || !queryColumns || !tableColumns?.length) {
+    return "unavailable";
+  }
+  if (isUneditableDoltSystemTable(tableName)) return "protectedSystemTable";
+  if (isKeyless(tableColumns)) return "keylessTable";
+  return queryShowingPKs(queryColumns, tableColumns)
+    ? "editable"
+    : "hiddenPrimaryKey";
 }
 
 export type ReferencedColumn = {

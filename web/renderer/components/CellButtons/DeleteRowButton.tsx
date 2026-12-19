@@ -1,4 +1,3 @@
-import HideForNoWritesWrapper from "@components/util/HideForNoWritesWrapper";
 import { useDataTableContext } from "@contexts/dataTable";
 import { useSqlEditorContext } from "@contexts/sqleditor";
 import { Button } from "@dolthub/react-components";
@@ -9,7 +8,6 @@ import {
 } from "@gen/graphql-types";
 import useDataTableStack from "@hooks/useDataTableStack";
 import useMutation from "@hooks/useMutation";
-import { isUneditableDoltSystemTable } from "@lib/doltSystemTables";
 import { refetchUpdateDatabaseQueriesCacheEvict } from "@lib/refetchQueries";
 import { useApolloClient } from "@apollo/client";
 import css from "./index.module.css";
@@ -18,6 +16,7 @@ import { toWhereClauses } from "./utils";
 type Props = {
   row: RowForDataTableFragment;
   columns: ColumnForDataTableFragment[];
+  canEdit: boolean;
   refName?: string;
   onClose?: () => void;
 };
@@ -25,7 +24,7 @@ type Props = {
 export default function DeleteRowButton(props: Props): JSX.Element | null {
   const { setExecutedQuery, setExecutionError, setExecutionMessage } =
     useSqlEditorContext();
-  const { params, columns } = useDataTableContext();
+  const { params, tableColumns } = useDataTableContext();
   const { tableName, schemaName, databaseName } = params;
   const refName = props.refName ?? params.refName;
   const client = useApolloClient();
@@ -34,10 +33,10 @@ export default function DeleteRowButton(props: Props): JSX.Element | null {
     hook: useDeleteRowMutation,
   });
 
-  if (!tableName || isUneditableDoltSystemTable(tableName)) return null;
+  if (!props.canEdit || !tableName) return null;
 
   const onClick = async () => {
-    const where = toWhereClauses(props.row, props.columns, columns);
+    const where = toWhereClauses(props.row, props.columns, tableColumns);
     const res = await deleteRow({
       variables: { databaseName, refName, schemaName, tableName, where },
     });
@@ -55,10 +54,8 @@ export default function DeleteRowButton(props: Props): JSX.Element | null {
   };
 
   return (
-    <HideForNoWritesWrapper params={params}>
-      <Button.Link onClick={onClick} className={css.button}>
-        Delete row
-      </Button.Link>
-    </HideForNoWritesWrapper>
+    <Button.Link onClick={onClick} className={css.button}>
+      Delete row
+    </Button.Link>
   );
 }

@@ -25,6 +25,18 @@
   }
 }
 
+.columnControls {
+  @apply flex flex-wrap items-center;
+}
+
+.readOnly {
+  @apply mx-6 lg:mx-5 flex items-center gap-1.5 text-sm text-stone-600;
+
+  svg {
+    @apply flex-shrink-0;
+  }
+}
+
 .colsButton {
   @apply ml-4 h-8;
 }
