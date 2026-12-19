@@ -10,6 +10,7 @@ import { QueryExecutionStatus } from "@gen/graphql-types";
 import { ApolloErrorType } from "@lib/errors/types";
 import { SqlQueryParams } from "@lib/params";
 import { useEffect, useState } from "react";
+import { FiLock } from "react-icons/fi";
 import SqlMessage from "./SqlMessage";
 import {
   improveGqlError,
@@ -64,14 +65,22 @@ function Inner(props: InnerProps) {
     setExecutionError,
   ]);
   const msg = (
-    <SqlMessage
-      params={props.params}
-      gqlError={props.error}
-      executionMessage={props.state.executionMessage}
-      executionStatus={props.state.executionStatus}
-      isMutation={props.state.isMutation}
-      rowsLen={props.state.rows.length}
-    />
+    <>
+      <SqlMessage
+        params={props.params}
+        gqlError={props.error}
+        executionMessage={props.state.executionMessage}
+        executionStatus={props.state.executionStatus}
+        isMutation={props.state.isMutation}
+        rowsLen={props.state.rows.length}
+      />
+      {props.state.cols.length > 0 && (
+        <p className={css.readOnly}>
+          <FiLock aria-hidden="true" />
+          Read-only results
+        </p>
+      )}
+    </>
   );
   return (
     <>

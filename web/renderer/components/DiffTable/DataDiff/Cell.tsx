@@ -43,6 +43,7 @@ type Props = {
   cidx: number;
   ridx: number;
   hideCellButtons?: boolean;
+  canEdit: boolean;
   columnStatus: ColumnStatus;
   refName: string;
 };
@@ -97,7 +98,7 @@ export default function Cell(props: Props) {
     >
       {props.row.added ? (
         <span>
-          {editing && currCol ? (
+          {editing && props.canEdit && !props.hideCellButtons && currCol ? (
             <EditCellInput
               currentCol={currCol}
               value={thisVal}
@@ -125,11 +126,11 @@ export default function Cell(props: Props) {
                   !props.hideCellButtons &&
                   currCol && (
                     <>
-                      <EditCell
-                        setEditing={setEditing}
-                        queryCols={props.cols}
-                      />
+                      {props.canEdit && (
+                        <EditCell onClick={() => setEditing(true)} />
+                      )}
                       <MakeNullButton
+                        canEdit={props.canEdit}
                         currCol={currCol}
                         queryCols={props.cols}
                         row={props.row.added}

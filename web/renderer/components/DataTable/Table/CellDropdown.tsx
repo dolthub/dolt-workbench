@@ -30,7 +30,8 @@ type Props = {
   value: string;
   rawVal: string;
   currentCol: ColumnForDataTableFragment;
-  setEditing: (e: boolean) => void;
+  canEdit: boolean;
+  onEdit: () => void;
   cellStatus: CellStatusActionType;
   setCellStatus: SetCellStatusAction;
   dataCy: string;
@@ -61,12 +62,11 @@ export default function CellDropdown(props: Props) {
         </span>
       ) : (
         <>
-          <EditCell
-            setEditing={props.setEditing}
-            queryCols={props.columns}
-            dataCy={`${props.dataCy}-edit`}
-          />
+          {props.canEdit && (
+            <EditCell onClick={props.onEdit} dataCy={`${props.dataCy}-edit`} />
+          )}
           <MakeNullButton
+            canEdit={props.canEdit}
             row={props.row}
             queryCols={props.columns}
             currCol={props.currentCol}

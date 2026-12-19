@@ -5,6 +5,7 @@ import {
   ForeignKeysForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
+import { isUneditableDoltSystemTable } from "@lib/doltSystemTables";
 
 export function isKeyless(cols?: ColumnForDataTableFragment[]): boolean {
   return !!cols?.every(col => !col.isPrimaryKey);
@@ -28,6 +29,20 @@ export function queryShowingPKs(
   if (!tableCols) return false;
   const tablePKs = tableCols.filter(c => c.isPrimaryKey);
   return tablePKs.every(pk => queryCols.some(c => c.name === pk.name));
+}
+
+export function canEditCell(
+  tableName: string | undefined,
+  canWriteToDB: boolean,
+  queryColumns: ColumnForDataTableFragment[],
+  tableColumns: ColumnForDataTableFragment[] | undefined,
+): boolean {
+  return (
+    !!tableName &&
+    canWriteToDB &&
+    !isUneditableDoltSystemTable(tableName) &&
+    pksAreShowing(queryColumns, tableColumns)
+  );
 }
 
 export type ReferencedColumn = {

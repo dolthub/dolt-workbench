@@ -2,7 +2,31 @@ import {
   ForeignKeysForDataTableFragment,
   RowForDataTableFragment,
 } from "@gen/graphql-types";
-import { ReferencedColumn, getForeignKeyMap } from "./utils";
+import { canEditCell, ReferencedColumn, getForeignKeyMap } from "./utils";
+
+describe("canEditCell", () => {
+  const id = { name: "id", type: "int", isPrimaryKey: true };
+  const tenant = { ...id, name: "tenant" };
+  const label = { name: "label", type: "text", isPrimaryKey: false };
+  const schema = [tenant, id, label];
+
+  it("allows projecting away a non-key column but requires every part of a composite key", () => {
+    expect(canEditCell("items", true, [id, tenant], schema)).toBe(true);
+    expect(canEditCell("items", true, [id, label], schema)).toBe(false);
+  });
+
+  it("requires a known target table with a primary key", () => {
+    expect(canEditCell(undefined, true, schema, schema)).toBe(false);
+    expect(canEditCell("items", true, schema, undefined)).toBe(false);
+    expect(canEditCell("items", true, [label], [label])).toBe(false);
+  });
+
+  it("honors the write setting and editable system table list", () => {
+    expect(canEditCell("items", false, schema, schema)).toBe(false);
+    expect(canEditCell("dolt_log", true, schema, schema)).toBe(false);
+    expect(canEditCell("dolt_docs", true, schema, schema)).toBe(true);
+  });
+});
 
 const row: RowForDataTableFragment = {
   columnValues: [{ displayValue: "4" }, { displayValue: "0" }],

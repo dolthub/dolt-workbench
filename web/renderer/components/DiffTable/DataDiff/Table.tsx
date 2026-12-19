@@ -1,4 +1,6 @@
 import { ApolloError } from "@apollo/client";
+import { canEditCell } from "@components/CellButtons/utils";
+import { useDataTableContext } from "@contexts/dataTable";
 import useRole from "@hooks/useRole";
 import {
   isDoltSystemTable,
@@ -35,6 +37,7 @@ export default function Table(props: Props) {
   const initialColumnStatus = getColumnInitialStatus(props.state.cols);
   const [columnStatus, setColumnStatus] = useState(initialColumnStatus);
   const { canWriteToDB } = useRole();
+  const { tableColumns } = useDataTableContext();
   const hideCellButtons =
     props.hideCellButtons ||
     errorMatches(gqlNoRefFoundErr, props.error) ||
@@ -69,7 +72,12 @@ export default function Table(props: Props) {
         }
         columnStatus={columnStatus}
         setColumnStatus={setColumnStatus}
-        userCanWrite={canWriteToDB}
+        canEdit={canEditCell(
+          props.params.tableName,
+          canWriteToDB,
+          props.state.cols,
+          tableColumns,
+        )}
         refName={props.refName}
       />
     </table>
