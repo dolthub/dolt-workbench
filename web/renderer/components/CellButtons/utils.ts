@@ -100,15 +100,17 @@ export function toPKWhereClauses(
   queryCols: ColumnForDataTableFragment[],
   tableCols?: ColumnForDataTableFragment[],
 ): WhereClauseInput[] {
-  return mapQueryColsToAllCols(queryCols, tableCols)
-    .filter(c => c.isPrimaryKey)
-    .map((col, i) => {
-      return {
-        column: col.name,
-        value: row.columnValues[i].displayValue,
-        type: col.type,
-      };
-    });
+  return mapQueryColsToAllCols(queryCols, tableCols).flatMap((col, i) =>
+    col.isPrimaryKey
+      ? [
+          {
+            column: col.name,
+            value: row.columnValues[i].displayValue,
+            type: col.type,
+          },
+        ]
+      : [],
+  );
 }
 
 export function toWhereClauses(

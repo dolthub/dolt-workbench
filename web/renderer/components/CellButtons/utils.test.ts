@@ -6,7 +6,29 @@ import {
   getCellEditability,
   ReferencedColumn,
   getForeignKeyMap,
+  toPKWhereClauses,
 } from "./utils";
+
+describe("toPKWhereClauses", () => {
+  it("uses each key column's own value when keys are not the first columns", () => {
+    const cols = [
+      { name: "label", type: "text", isPrimaryKey: false },
+      { name: "store_id", type: "int", isPrimaryKey: true },
+      { name: "sku", type: "int", isPrimaryKey: true },
+    ];
+    const keyRow = {
+      columnValues: [
+        { displayValue: "first" },
+        { displayValue: "1" },
+        { displayValue: "100" },
+      ],
+    };
+    expect(toPKWhereClauses(keyRow, cols)).toEqual([
+      { column: "store_id", value: "1", type: "int" },
+      { column: "sku", value: "100", type: "int" },
+    ]);
+  });
+});
 
 describe("getCellEditability", () => {
   const id = { name: "id", type: "int", isPrimaryKey: true };

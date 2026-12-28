@@ -1,6 +1,5 @@
 import { ApolloClient } from "@apollo/client";
 import { Inner as InnerDataTable } from "@components/DataTable";
-import ReadOnlyNotice from "@components/DataTable/ReadOnlyNotice";
 import DataTableLayout from "@components/layouts/DataTableLayout";
 import { useDataTableContext } from "@contexts/dataTable";
 import { useSqlEditorContext } from "@contexts/sqleditor";
@@ -65,19 +64,14 @@ function Inner(props: InnerProps) {
     setExecutionError,
   ]);
   const msg = (
-    <>
-      <SqlMessage
-        params={props.params}
-        gqlError={props.error}
-        executionMessage={props.state.executionMessage}
-        executionStatus={props.state.executionStatus}
-        isMutation={props.state.isMutation}
-        rowsLen={props.state.rows.length}
-      />
-      {props.state.cols.length > 0 && (
-        <ReadOnlyNotice>Read-only results</ReadOnlyNotice>
-      )}
-    </>
+    <SqlMessage
+      params={props.params}
+      gqlError={props.error}
+      executionMessage={props.state.executionMessage}
+      executionStatus={props.state.executionStatus}
+      isMutation={props.state.isMutation}
+      rowsLen={props.state.rows.length}
+    />
   );
   return (
     <>
