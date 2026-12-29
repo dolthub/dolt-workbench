@@ -48,6 +48,7 @@ export type DataTableContextType = {
   hasMore: boolean;
   hasMoreWorkingDiff: boolean;
   columns?: ColumnForDataTableFragment[];
+  tableColumns?: ColumnForDataTableFragment[];
   foreignKeys?: ForeignKeysForDataTableFragment[];
   error?: ApolloError;
   errorWorkingDiff?: ApolloError;
@@ -278,13 +279,11 @@ function ProviderForTableName(props: TableProps) {
   };
 
   // Align columns with columnValues; Row.tsx returns null on length mismatch.
-  const allColumns = table?.columns;
   const visibleColumns = useMemo(() => {
-    if (!allColumns) return allColumns;
-    if (!stack.projection || stack.projection.length === 0) return allColumns;
+    if (!tableColumns || !stack.projection?.length) return tableColumns;
     const set = new Set(stack.projection);
-    return allColumns.filter(c => set.has(c.name));
-  }, [allColumns, stack.projection]);
+    return tableColumns.filter(c => set.has(c.name));
+  }, [tableColumns, stack.projection]);
 
   const value = useMemo(() => {
     return {
@@ -303,6 +302,7 @@ function ProviderForTableName(props: TableProps) {
         diffQueryOffset !== null &&
         diffQueryOffset !== lastDiffQueryOffset,
       columns: visibleColumns,
+      tableColumns,
       foreignKeys: table?.foreignKeys,
       error: tableRes.error ?? selectTableRowsRes.error,
       errorWorkingDiff: tableRes.error ?? diffOnlyRes.error,
@@ -339,6 +339,7 @@ function ProviderForTableName(props: TableProps) {
     rows,
     workingDiffRows,
     visibleColumns,
+    tableColumns,
     table?.foreignKeys,
     tableRes.error,
     tableRes.loading,

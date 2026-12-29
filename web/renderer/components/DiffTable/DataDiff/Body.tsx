@@ -13,7 +13,7 @@ type Props = {
   hideCellButtons?: boolean;
   columnStatus: ColumnStatus;
   setColumnStatus: SetColumnStatus;
-  userCanWrite: boolean;
+  canEdit: boolean;
   refName: string;
 };
 

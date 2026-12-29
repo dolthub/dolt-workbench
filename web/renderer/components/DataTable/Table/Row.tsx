@@ -16,6 +16,7 @@ type Props = {
   row: RowForDataTableFragment;
   ridx: number;
   columns: ColumnForDataTableFragment[];
+  canEdit: boolean;
   showRowDropdown: boolean;
   isMobile?: boolean;
   columnStatus: ColumnStatus;
